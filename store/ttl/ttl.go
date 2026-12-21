@@ -1,8 +1,11 @@
-package main
+package ttl
 
 import (
 	"fmt"
+	"sort"
 	"time"
+
+	. "github.com/Shriom-Trivedi/bigredis/errorUtils"
 )
 
 // =====================================================================================================================================
@@ -60,6 +63,20 @@ func (t *TTLStore) Get(key string) (string, error) {
 	}
 
 	return entry.value, nil
+}
+
+// Keys returns every key in the store present currently. sorted alphabetically.
+func (t *TTLStore) Keys() []string {
+	keys := make([]string, 0, len(t.data))
+
+	// sort them alphabetically
+	for k := range t.data {
+		keys = append(keys, k)
+	}
+
+	sort.Strings(keys)
+
+	return keys
 }
 
 func (t *TTLStore) Delete(key string) { delete(t.data, key) }

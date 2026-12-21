@@ -1,7 +1,9 @@
-package main
+package kv
 
 import (
 	"errors"
+	. "github.com/Shriom-Trivedi/bigredis/errorUtils"
+
 	"reflect"
 	"testing"
 )
@@ -39,7 +41,7 @@ func TestSetGet_RoundTrip(t *testing.T) {
 	}
 
 	// reverse assert
- 	if value, err := store.Get("Z"); err == nil || value != "" {
+	if value, err := store.Get("Z"); err == nil || value != "" {
 		t.Error("Get() is failed")
 	}
 }

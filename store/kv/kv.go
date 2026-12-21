@@ -1,8 +1,9 @@
-package main
+package kv
 
 import (
-	"encoding/base64"
 	"fmt"
+
+	"github.com/Shriom-Trivedi/bigredis/errorUtils"
 	"sort"
 )
 
@@ -35,13 +36,13 @@ func (s *Store) Keys() []string {
 func (s *Store) Get(key string) (string, error) {
 
 	if key == "" {
-		return "", ErrEmptyKey
+		return "", errorUtils.ErrEmptyKey
 	}
 
 	val, ok := s.data[key]
 
 	if !ok {
-		return "", ErrKeyNotFound
+		return "", errorUtils.ErrKeyNotFound
 	}
 
 	return val, nil
@@ -49,7 +50,7 @@ func (s *Store) Get(key string) (string, error) {
 
 func (s *Store) Set(key, value string) error {
 	if key == "" {
-		return ErrEmptyKey
+		return errorUtils.ErrEmptyKey
 	}
 
 	_, exists := s.data[key]
@@ -57,7 +58,7 @@ func (s *Store) Set(key, value string) error {
 	// We are at capacity && is this a new key
 	if s.maxSize > 0 && s.Len() >= s.maxSize && !exists {
 		// throw error
-		return fmt.Errorf("Set(%q): %w", key, ErrStoreFull)
+		return fmt.Errorf("Set(%q): %w", key, errorUtils.ErrStoreFull)
 	}
 
 	s.data[key] = value
@@ -72,12 +73,4 @@ func (s *Store) Delete(key string) {
 // returns length of store
 func (s *Store) Len() int {
 	return len(s.data)
-}
-
-func (s *Store) SetKeyWithEncryption(key, val string) (string, error) {
-	encoded := base64.StdEncoding.EncodeToString([]byte(val))
-	if err := s.Set(key, encoded); err != nil {
-		return "", err
-	}
-	return s.Get(key)
 }
