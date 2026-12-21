@@ -32,7 +32,12 @@ func (t *TTLStore) Set(key, value string, ttl time.Duration) error {
 		return ErrEmptyKey
 	}
 
-	// TODO: Insert the ttl entry by calculating the time expired based on ttl duration.
+	ttlEntry := ttlEntry{
+		value:      value,
+		expriresAt: time.Now().Add(ttl),
+	}
+
+	t.data[key] = ttlEntry
 
 	return nil
 }
