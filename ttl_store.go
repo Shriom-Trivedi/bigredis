@@ -14,6 +14,7 @@ import (
 
 type TTLStore struct {
 	data map[string]ttlEntry
+	ttl  time.Duration
 }
 
 type ttlEntry struct {
@@ -21,20 +22,21 @@ type ttlEntry struct {
 	expriresAt time.Time
 }
 
-func NewTTLStore() *TTLStore {
+func NewTTLStore(ttl time.Duration) *TTLStore {
 	return &TTLStore{
 		data: make(map[string]ttlEntry),
+		ttl:  ttl,
 	}
 }
 
-func (t *TTLStore) Set(key, value string, ttl time.Duration) error {
+func (t *TTLStore) Set(key, value string) error {
 	if key == "" {
 		return ErrEmptyKey
 	}
 
 	ttlEntry := ttlEntry{
 		value:      value,
-		expriresAt: time.Now().Add(ttl),
+		expriresAt: time.Now().Add(t.ttl),
 	}
 
 	t.data[key] = ttlEntry
@@ -42,7 +44,7 @@ func (t *TTLStore) Set(key, value string, ttl time.Duration) error {
 	return nil
 }
 
-func (t *TTLStore) GetWithTTL(key string) (string, error) {
+func (t *TTLStore) Get(key string) (string, error) {
 	if key == "" {
 		return "", ErrEmptyKey
 	}
