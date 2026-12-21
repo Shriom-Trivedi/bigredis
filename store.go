@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sort"
 )
+
 type Store struct {
 	data    map[string]string
 	maxSize int // 0 = unlimited
@@ -40,7 +41,7 @@ func (s *Store) Get(key string) (string, error) {
 	val, ok := s.data[key]
 
 	if !ok {
-		return "", ErrKeyDoesNotExist
+		return "", ErrKeyNotFound
 	}
 
 	return val, nil
