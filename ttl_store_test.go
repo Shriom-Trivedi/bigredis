@@ -31,6 +31,9 @@ func TestTTLStore_ExpiredKeyEvicted(t *testing.T) {
 	s := NewTTLStore(50 * time.Millisecond)
 	_ = s.Set("k", "v")
 
-	// TODO: What should we assert if we want to check that a key
-	// got evicted/deleted
+	time.Sleep(100 * time.Millisecond)
+	s.Get("k")
+	if s.Len() != 0 {
+		t.Fatalf("expected key to be evicted, but got TTL store Len = %d", s.Len())
+	}
 }
