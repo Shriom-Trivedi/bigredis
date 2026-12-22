@@ -6,25 +6,33 @@ import (
 
 	. "github.com/Shriom-Trivedi/bigredis/store"
 	"github.com/Shriom-Trivedi/bigredis/store/kv"
+
+	"github.com/Shriom-Trivedi/bigredis/middleware"
 )
 
 func main() {
 
-	s := CreateStore()
+	// s := CreateStore()
 
-	encrypted, err := SetKeyWithEncryption(s, "a", "Hello world with encryption.")
+	st := kv.NewStore(20)
+	logger := middleware.NewLoggingMiddleware(st)
+	metrics := middleware.NewMetricsMiddleware(logger)
+
+	encrypted, err := SetKeyWithEncryption(metrics, "a", "Hello world with encryption.")
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
 	fmt.Println(encrypted)
+	metrics.Report()
 }
 
 func CreateStore() Storer {
 	st := kv.NewStore(20)
-	logger := NewLoggingMiddleware(st)
-	return logger
+	logger := middleware.NewLoggingMiddleware(st)
+	metrics := middleware.NewMetricsMiddleware(logger)
+	return metrics
 }
 
 func SetKeyWithEncryption(store Storer, key, val string) (string, error) {
