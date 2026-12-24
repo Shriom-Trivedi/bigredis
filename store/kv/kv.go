@@ -74,3 +74,17 @@ func (s *Store) Delete(key string) {
 func (s *Store) Len() int {
 	return len(s.data)
 }
+
+// Returns an independent copy of Store
+func (s *Store) Clone() *Store {
+	cp := &Store{
+		data:    make(map[string]string, len(s.data)),
+		maxSize: s.maxSize,
+	}
+
+	for key, value := range s.data {
+		cp.data[key] = value
+	}
+
+	return cp
+}
