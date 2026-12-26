@@ -26,6 +26,9 @@ func NewStore(maxSize int) *Store {
 
 // Keys returns every key in the store present currently. sorted alphabetically.
 func (s *Store) Keys() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	keys := make([]string, 0, len(s.data))
 
 	// sort them alphabetically
@@ -44,6 +47,9 @@ func (s *Store) Get(key string) (string, error) {
 		return "", errorUtils.ErrEmptyKey
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	val, ok := s.data[key]
 
 	if !ok {
@@ -58,10 +64,13 @@ func (s *Store) Set(key, value string) error {
 		return errorUtils.ErrEmptyKey
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	_, exists := s.data[key]
 
 	// We are at capacity && is this a new key
-	if s.maxSize > 0 && s.Len() >= s.maxSize && !exists {
+	if s.maxSize > 0 && len(s.data) >= s.maxSize && !exists {
 		// throw error
 		return fmt.Errorf("Set(%q): %w", key, errorUtils.ErrStoreFull)
 	}
@@ -72,16 +81,25 @@ func (s *Store) Set(key, value string) error {
 }
 
 func (s *Store) Delete(key string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	delete(s.data, key)
 }
 
 // returns length of store
 func (s *Store) Len() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	return len(s.data)
 }
 
 // Returns an independent copy of Store
 func (s *Store) Clone() *Store {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	cp := &Store{
 		data:    make(map[string]string, len(s.data)),
 		maxSize: s.maxSize,
