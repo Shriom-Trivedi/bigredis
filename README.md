@@ -101,6 +101,6 @@ The Go topics this project covers, in order:
 - [x] Goroutines and wait groups
 - [x] Race conditions
 - [x] Mutex
-- [ ] Read-write mutex
+- [x] Read-write mutex
 - [ ] Channels
 - [ ] Context cancellation
