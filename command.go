@@ -1,6 +1,8 @@
 package main
 
 import (
+	"log"
+
 	. "github.com/Shriom-Trivedi/bigredis/store"
 )
 
@@ -21,6 +23,7 @@ func dispatch(s Storer, c Command) {
 
 	switch c.Op {
 	case "SET":
+		log.Printf("SET key %s", c.Key)
 		s.Set(c.Key, c.Value)
 	case "GET":
 		s.Get(c.Key)
@@ -30,13 +33,16 @@ func dispatch(s Storer, c Command) {
 		s.Len()
 	case "DELETE":
 		s.Delete(c.Key)
+		// case "CLONE": TODO: Add an cmd support for CLONE cmd.
+		// 	s.Clone()
 	}
 
 }
 
 // RestoreOnBoot replays a slice of cmds against the store.
 func RestoreOnBoot(s Storer, cmds []Command) {
+	
 	for _, c := range cmds {
-		dispatch(s, c)
+		go dispatch(s, c)
 	}
 }

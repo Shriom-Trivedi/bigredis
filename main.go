@@ -3,11 +3,10 @@ package main
 import (
 	"encoding/base64"
 	"fmt"
-	"time"
 
 	. "github.com/Shriom-Trivedi/bigredis/store"
 	"github.com/Shriom-Trivedi/bigredis/store/kv"
-	"github.com/Shriom-Trivedi/bigredis/store/ttl"
+	// "github.com/Shriom-Trivedi/bigredis/store/ttl"
 
 	"github.com/Shriom-Trivedi/bigredis/middleware"
 )
@@ -22,7 +21,7 @@ func main() {
 		{Op: "GET", Key: "version"},
 	}
 
-	s := ttl.NewTTLStore(time.Second)
+	s := kv.NewStore(0)
 	RestoreOnBoot(s, cmds)
 
 	fmt.Println("restored, store size:", s.Len())
