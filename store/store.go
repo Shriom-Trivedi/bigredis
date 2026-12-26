@@ -7,4 +7,5 @@ type Storer interface {
 	Delete(key string)
 	Len() int
 	Keys() []string
+	Incr(string) (int, error)
 }

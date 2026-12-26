@@ -2,12 +2,17 @@ package kv
 
 import (
 	"fmt"
+	"strconv"
+	"sync"
+	"time"
+
+	"sort"
 
 	"github.com/Shriom-Trivedi/bigredis/errorUtils"
-	"sort"
 )
 
 type Store struct {
+	mu      sync.Mutex
 	data    map[string]string
 	maxSize int // 0 = unlimited
 }
@@ -87,4 +92,33 @@ func (s *Store) Clone() *Store {
 	}
 
 	return cp
+}
+
+func (s *Store) Incr(key string) (int, error) {
+	if key == "" {
+		return 0, errorUtils.ErrEmptyKey
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	// READ
+	current := 0
+	if rawStr, ok := s.data[key]; ok {
+		v, err := strconv.Atoi(rawStr) // string -> int
+		if err != nil {
+			return 0, fmt.Errorf("INCR %q: %w", key, err)
+		}
+
+		current = v
+	}
+
+	// MODIFY
+	current++
+	time.Sleep(time.Microsecond) // Some work for testing mutex.
+
+	// WRITE
+	s.data[key] = strconv.Itoa(current)
+
+	return current, nil
 }

@@ -34,6 +34,8 @@ func dispatch(s Storer, c Command) {
 		s.Len()
 	case "DELETE":
 		s.Delete(c.Key)
+	case "INCR":
+		s.Incr(c.Key)
 		// case "CLONE": TODO: Add an cmd support for CLONE cmd.
 		// 	s.Clone()
 	}

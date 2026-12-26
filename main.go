@@ -1,60 +1,59 @@
 package main
 
 import (
-	"encoding/base64"
 	"fmt"
 
-	. "github.com/Shriom-Trivedi/bigredis/store"
 	"github.com/Shriom-Trivedi/bigredis/store/kv"
-	// "github.com/Shriom-Trivedi/bigredis/store/ttl"
-
-	"github.com/Shriom-Trivedi/bigredis/middleware"
 )
 
 func main() {
-	cmds := []Command{
-		{Op: "SET", Key: "env", Value: "production"},
-		{Op: "SET", Key: "version", Value: "0.0.1"},
-		{Op: "SET", Key: "debug", Value: "true"},
-		{Op: "GET", Key: "env"},
-		{Op: "SET", Key: "region", Value: "eu-west-1"},
-		{Op: "GET", Key: "version"},
-	}
-
 	s := kv.NewStore(0)
-	RestoreOnBoot(s, cmds)
 
-	fmt.Println("restored, store size:", s.Len())
-	fmt.Println("keys:", s.Keys())
-}
+	s.Set("pageviews", "0")
 
-func PopulateDefaults(s Storer) error {
-	defaults := map[string]string{
-		"env":     "development",
-		"version": "0.0.1",
-		"debug":   "true",
-	}
-
-	for k, v := range defaults {
-		if err := s.Set(k, v); err != nil {
-			return fmt.Errorf("PopulateDefaults: %w", err)
+	const hits = 1000
+	cmds := make([]Command, hits)
+	for i := range cmds {
+		cmds[i] = Command{
+			Op:  "INCR",
+			Key: "pageviews",
 		}
 	}
 
-	return nil
+	RestoreOnBoot(s, cmds)
+
+	got, _ := s.Get("pageviews")
+	fmt.Printf("expected: %d\n", hits)
+	fmt.Printf("got:	  %s\n", got)
 }
 
-func CreateStore() Storer {
-	st := kv.NewStore(20)
-	logger := middleware.NewLoggingMiddleware(st)
-	metrics := middleware.NewMetricsMiddleware(logger)
-	return metrics
-}
+// func PopulateDefaults(s Storer) error {
+// 	defaults := map[string]string{
+// 		"env":     "development",
+// 		"version": "0.0.1",
+// 		"debug":   "true",
+// 	}
 
-func SetKeyWithEncryption(store Storer, key, val string) (string, error) {
-	encoded := base64.StdEncoding.EncodeToString([]byte(val))
-	if err := store.Set(key, encoded); err != nil {
-		return "", err
-	}
-	return store.Get(key)
-}
+// 	for k, v := range defaults {
+// 		if err := s.Set(k, v); err != nil {
+// 			return fmt.Errorf("PopulateDefaults: %w", err)
+// 		}
+// 	}
+
+// 	return nil
+// }
+
+// func CreateStore() Storer {
+// 	st := kv.NewStore(20)
+// 	logger := middleware.NewLoggingMiddleware(st)
+// 	metrics := middleware.NewMetricsMiddleware(logger)
+// 	return metrics
+// }
+
+// func SetKeyWithEncryption(store Storer, key, val string) (string, error) {
+// 	encoded := base64.StdEncoding.EncodeToString([]byte(val))
+// 	if err := store.Set(key, encoded); err != nil {
+// 		return "", err
+// 	}
+// 	return store.Get(key)
+// }
