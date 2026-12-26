@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"sync"
 
 	. "github.com/Shriom-Trivedi/bigredis/store"
 )
@@ -41,8 +42,13 @@ func dispatch(s Storer, c Command) {
 
 // RestoreOnBoot replays a slice of cmds against the store.
 func RestoreOnBoot(s Storer, cmds []Command) {
-	
+	var wg sync.WaitGroup
+
 	for _, c := range cmds {
-		go dispatch(s, c)
+		wg.Go(func() {
+			dispatch(s, c)
+		})
 	}
+
+	wg.Wait()
 }
