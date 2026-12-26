@@ -12,7 +12,7 @@ import (
 )
 
 type Store struct {
-	mu      sync.Mutex
+	mu      sync.RWMutex
 	data    map[string]string
 	maxSize int // 0 = unlimited
 }
@@ -24,31 +24,14 @@ func NewStore(maxSize int) *Store {
 	}
 }
 
-// Keys returns every key in the store present currently. sorted alphabetically.
-func (s *Store) Keys() []string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	keys := make([]string, 0, len(s.data))
-
-	// sort them alphabetically
-	for k := range s.data {
-		keys = append(keys, k)
-	}
-
-	sort.Strings(keys)
-
-	return keys
-}
-
 func (s *Store) Get(key string) (string, error) {
 
 	if key == "" {
 		return "", errorUtils.ErrEmptyKey
 	}
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 
 	val, ok := s.data[key]
 
@@ -89,16 +72,33 @@ func (s *Store) Delete(key string) {
 
 // returns length of store
 func (s *Store) Len() int {
-	s.mu.Lock()
+	s.mu.RLock()
 	defer s.mu.Unlock()
 
 	return len(s.data)
 }
 
+// Keys returns every key in the store present currently. sorted alphabetically.
+func (s *Store) Keys() []string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	keys := make([]string, 0, len(s.data))
+
+	// sort them alphabetically
+	for k := range s.data {
+		keys = append(keys, k)
+	}
+
+	sort.Strings(keys)
+
+	return keys
+}
+
 // Returns an independent copy of Store
 func (s *Store) Clone() *Store {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 
 	cp := &Store{
 		data:    make(map[string]string, len(s.data)),
