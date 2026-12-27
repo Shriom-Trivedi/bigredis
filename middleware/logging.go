@@ -45,7 +45,7 @@ func (l *LoggingModdleware) Delete(key string) {
 
 func (l *LoggingModdleware) Len() int {
 	len := l.inner.Len()
-	l.logger.Printf("LEN %q", len)
+	l.logger.Printf("LEN %d", len)
 	return len
 }
 

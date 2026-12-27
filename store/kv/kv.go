@@ -73,7 +73,7 @@ func (s *Store) Delete(key string) {
 // returns length of store
 func (s *Store) Len() int {
 	s.mu.RLock()
-	defer s.mu.Unlock()
+	defer s.mu.RUnlock()
 
 	return len(s.data)
 }
@@ -133,7 +133,6 @@ func (s *Store) Incr(key string) (int, error) {
 
 	// MODIFY
 	current++
-	time.Sleep(time.Microsecond) // Some work for testing mutex.
 
 	// WRITE
 	s.data[key] = strconv.Itoa(current)
