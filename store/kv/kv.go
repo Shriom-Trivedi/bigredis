@@ -8,7 +8,10 @@ import (
 	"sort"
 
 	"github.com/Shriom-Trivedi/bigredis/errorUtils"
+	"github.com/Shriom-Trivedi/bigredis/store"
 )
+
+var _ store.Storer = (*Store)(nil) // checks if the store implements storer on compilation
 
 type Store struct {
 	mu      sync.RWMutex
