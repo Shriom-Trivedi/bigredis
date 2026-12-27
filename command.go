@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"sync"
 
@@ -15,7 +16,7 @@ type Command struct {
 }
 
 // dispatch is a tiny switch that turns a command into a store call.
-func dispatch(s Storer, c Command) {
+func dispatch(s Storer, c Command) error {
 	// dispatcher recieves a cmd and
 	// parses it to call the appropriate store method.
 	// ex:
@@ -25,9 +26,10 @@ func dispatch(s Storer, c Command) {
 	switch c.Op {
 	case "SET":
 		log.Printf("SET key %s", c.Key)
-		s.Set(c.Key, c.Value)
+		return s.Set(c.Key, c.Value)
 	case "GET":
-		s.Get(c.Key)
+		_, err := s.Get(c.Key)
+		return err
 	case "KEYS":
 		s.Keys()
 	case "LEN":
@@ -35,22 +37,36 @@ func dispatch(s Storer, c Command) {
 	case "DELETE":
 		s.Delete(c.Key)
 	case "INCR":
-		s.Incr(c.Key)
-		// case "CLONE": TODO: Add an cmd support for CLONE cmd.
-		// 	s.Clone()
+		_, err := s.Incr(c.Key)
+		return err
+	// case "CLONE": TODO: Add an cmd support for CLONE cmd.
+	// 	s.Clone()
+	default:
+		return fmt.Errorf("unknown op %q", c.Op)
 	}
 
+	return nil
 }
 
 // RestoreOnBoot replays a slice of cmds against the store.
 func RestoreOnBoot(s Storer, cmds []Command) {
 	var wg sync.WaitGroup
+	errs := make(chan error, len(cmds))
 
 	for _, c := range cmds {
 		wg.Go(func() {
-			dispatch(s, c)
+			errs <- dispatch(s, c)
 		})
 	}
 
-	wg.Wait()
+	go func() {
+		wg.Wait()
+		close(errs)
+	}()
+
+	for err := range errs {
+		if err != nil {
+			fmt.Printf("Error: %v\n", err)
+		}
+	}
 }
