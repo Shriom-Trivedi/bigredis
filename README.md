@@ -102,5 +102,5 @@ The Go topics this project covers, in order:
 - [x] Race conditions
 - [x] Mutex
 - [x] Read-write mutex
-- [ ] Channels
-- [ ] Context cancellation
+- [x] Channels
+- [x] Context cancellation
