@@ -5,6 +5,8 @@ import (
 	. "github.com/Shriom-Trivedi/bigredis/errorUtils"
 
 	"reflect"
+	"strconv"
+	"sync"
 	"testing"
 )
 
@@ -84,5 +86,27 @@ func TestDelete(t *testing.T) {
 				t.Errorf("after Delete(%q): key still present", tc.deleteKey)
 			}
 		})
+	}
+}
+
+// Many goroutines increment the same key. If Incr were not atomic, some
+// increments would overwrite each other and the total would come up short.
+func TestIncr_Concurrent(t *testing.T) {
+	store := NewStore(0)
+	const hits = 5000
+
+	var wg sync.WaitGroup
+	for range hits {
+		wg.Go(func() {
+			if _, err := store.Incr("pageviews"); err != nil {
+				t.Errorf("Incr() error = %v", err)
+			}
+		})
+	}
+	wg.Wait()
+
+	got, err := store.Get("pageviews")
+	if want := strconv.Itoa(hits); err != nil || got != want {
+		t.Errorf("Get() = %q, %v, want %q", got, err, want)
 	}
 }

@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"sync"
 
 	. "github.com/Shriom-Trivedi/bigredis/store"
 )
@@ -48,25 +47,16 @@ func dispatch(s Storer, c Command) error {
 	return nil
 }
 
-// RestoreOnBoot replays a slice of cmds against the store.
-func RestoreOnBoot(s Storer, cmds []Command) {
-	var wg sync.WaitGroup
-	errs := make(chan error, len(cmds))
-
-	for _, c := range cmds {
-		wg.Go(func() {
-			errs <- dispatch(s, c)
-		})
-	}
-
-	go func() {
-		wg.Wait()
-		close(errs)
-	}()
-
-	for err := range errs {
-		if err != nil {
-			fmt.Printf("Error: %v\n", err)
+// RestoreOnBoot replays cmds against the store one at a time, in order.
+// Order matters: "SET k 1" then "SET k 2" must always leave k as "2".
+// It stops at the first failing command and returns its error, so a
+// half-restored store is never mistaken for a complete one.
+func RestoreOnBoot(s Storer, cmds []Command) error {
+	for i, c := range cmds {
+		if err := dispatch(s, c); err != nil {
+			return fmt.Errorf("replay command %d (%s %q): %w", i, c.Op, c.Key, err)
 		}
 	}
+
+	return nil
 }

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 
 	"github.com/Shriom-Trivedi/bigredis/store/kv"
 )
@@ -20,7 +21,9 @@ func main() {
 		}
 	}
 
-	RestoreOnBoot(s, cmds)
+	if err := RestoreOnBoot(s, cmds); err != nil {
+		log.Fatal(err)
+	}
 
 	got, _ := s.Get("pageviews")
 	fmt.Printf("expected: %d\n", hits)

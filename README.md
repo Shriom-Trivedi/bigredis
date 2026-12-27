@@ -32,7 +32,7 @@ Both engines follow one shared interface, so the rest of the project can use eit
 
 ### Commands
 
-Redis-style commands (`SET`, `GET`, `DELETE`, `KEYS`, `LEN`, `INCR`) are turned into store operations by a small dispatcher. A list of commands can be replayed against a store, for example when it starts up. Each command runs in its own goroutine, and the replay waits until all of them finish.
+Redis-style commands (`SET`, `GET`, `DELETE`, `KEYS`, `LEN`, `INCR`) are turned into store operations by a small dispatcher. A list of commands can be replayed against a store, for example when it starts up. Commands are replayed one at a time, in order, and the replay stops at the first command that fails.
 
 ### Middleware
 
