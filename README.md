@@ -2,7 +2,7 @@
 
 A Redis-like in-memory key-value store written in Go, built step by step as a project. Each stage adds a new Go concept, starting with maps and structs and building up to concurrency.
 
-> **Status:** Work in progress. The key-value store is safe for concurrent use and has tests. The TTL store expires keys but is not yet safe for concurrent use.
+> **Status:** Work in progress. Both storage engines are safe for concurrent use and have tests. The metrics middleware is not yet safe for concurrent use.
 
 ## Features
 

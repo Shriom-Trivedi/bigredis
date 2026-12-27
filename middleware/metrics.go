@@ -12,6 +12,8 @@ import (
 // Like logging middleware, it wraps a Storer (the decorator pattern) and records how many times each operation gets called.
 // =================================================================================================================================
 
+var _ Storer = (*MetricsMiddleware)(nil)
+
 type MetricsMiddleware struct {
 	inner Storer // Any type of store (plain, ttl)
 
@@ -19,6 +21,7 @@ type MetricsMiddleware struct {
 	setCalls    int
 	deleteCalls int
 	lenCalls    int
+	incrCalls   int
 
 	getMisses       int
 	totalGetLatency time.Duration
@@ -74,11 +77,17 @@ func (m *MetricsMiddleware) Keys() []string {
 	return m.inner.Keys()
 }
 
+func (m *MetricsMiddleware) Incr(key string) (int, error) {
+	m.incrCalls++
+	return m.inner.Incr(key)
+}
+
 func (m *MetricsMiddleware) Report() {
 	fmt.Printf("GET calls: %d. (missed %d)\n", m.getCalls, m.getMisses)
 	fmt.Printf("GET calls: %d.\n", m.setCalls)
 	fmt.Printf("DEL calls: %d.\n", m.deleteCalls)
 	fmt.Printf("LEN calls: %d.\n", m.lenCalls)
+	fmt.Printf("INCR calls: %d.\n", m.incrCalls)
 
 	if m.getCalls > 0 {
 		avg := m.totalGetLatency / time.Duration(m.getCalls)

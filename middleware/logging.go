@@ -7,6 +7,8 @@ import (
 	"github.com/Shriom-Trivedi/bigredis/store"
 )
 
+var _ store.Storer = (*LoggingModdleware)(nil)
+
 type LoggingModdleware struct {
 	inner  store.Storer // any Storer - the thing we are decorating
 	logger *log.Logger
@@ -53,4 +55,16 @@ func (l *LoggingModdleware) Keys() []string {
 	keys := l.inner.Keys()
 	l.logger.Printf("KEYS %v", keys)
 	return keys
+}
+
+func (l *LoggingModdleware) Incr(key string) (int, error) {
+	val, err := l.inner.Incr(key)
+
+	if err != nil {
+		l.logger.Printf("INCR %q -> ERROR (%v)", key, err)
+	} else {
+		l.logger.Printf("INCR %q -> %d", key, val)
+	}
+
+	return val, err
 }
